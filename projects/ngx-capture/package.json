@@ -1,6 +1,6 @@
 {
   "name": "ngx-capture",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Screen capture library for Angular",
   "author": "Thomas Malicet",
   "keywords": [
@@ -22,10 +22,12 @@
   },
   "dependencies": {
     "html2canvas": "1.4.1",
-    "@types/html2canvas": "1.0.0"
+    "tslib": "^2.3.0"
   },
   "peerDependencies": {
-    "@angular/common": ">= 10.0.0",
-    "@angular/core": ">= 10.0.0"
-  }
+    "@angular/common": ">=21.0.0",
+    "@angular/core": ">=21.0.0",
+    "rxjs": "^7.4.0"
+  },
+  "sideEffects": false
 }

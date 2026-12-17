@@ -13,7 +13,9 @@ Angular 8 > `npm install ngx-capture@0.0.3-alpha`
 
 Angular 9 > `npm install ngx-capture@0.0.4-beta`
 
-Angular 10+ > `npm install ngx-capture`
+Angular 10 to 20 > `npm install ngx-capture@0.14.0`
+
+Angular 21+ > `npm install ngx-capture`
 
 💪 If you like this library, [you can buy me a coffee here!](https://ko-fi.com/wanchai_coding)
 
@@ -24,6 +26,10 @@ Angular 10+ > `npm install ngx-capture`
 ```
 npm install ngx-capture
 ```
+
+`NgxCaptureComponent` is standalone: import it directly in your component's `imports`. `NgxCaptureService` is provided in root and needs no setup.
+
+`NgxCaptureModule` is still exported for NgModule-based apps:
 
 ```ts
 import { NgModule } from '@angular/core';
@@ -91,9 +97,11 @@ ex: https://ngx-capture-example-component.stackblitz.io
 
 ```ts
 import { Component } from '@angular/core';
+import { NgxCaptureComponent } from 'ngx-capture';
 
 @Component({
   selector: 'app',
+  imports: [NgxCaptureComponent],
   template: `
     ...
     <ngx-capture [target]="screen" (resultImage)="saveImage($event)"></ngx-capture>

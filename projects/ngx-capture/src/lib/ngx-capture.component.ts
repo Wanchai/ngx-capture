@@ -1,5 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Component, ElementRef, OnInit, inject, input, output, viewChild } from '@angular/core';
 import { take, tap } from 'rxjs/operators';
 import { CropDimensions, NgxCaptureService } from './ngx-capture.service';
 
@@ -16,14 +15,16 @@ type Point = {
       <div class="rectangle" #rect></div>
     </div>
   `,
-  styleUrls: ['./ngx-capture.component.scss'],
+  styleUrl: './ngx-capture.component.scss',
 })
 export class NgxCaptureComponent implements OnInit {
-  @ViewChild('rect', { static: true }) rectangle: ElementRef;
-  @ViewChild('over', { static: true }) overlay: ElementRef;
+  private readonly captureService = inject(NgxCaptureService);
 
-  @Input() target: any;
-  @Output() resultImage = new EventEmitter<string>();
+  readonly rectangle = viewChild.required<ElementRef<HTMLElement>>('rect');
+  readonly overlay = viewChild.required<ElementRef<HTMLElement>>('over');
+
+  readonly target = input<HTMLElement>();
+  readonly resultImage = output<string>();
 
   rect: HTMLElement;
   captureZone: HTMLElement;
@@ -39,14 +40,10 @@ export class NgxCaptureComponent implements OnInit {
     height: 0,
   };
 
-  destroy$ = new Subject<void>();
-
-  constructor(private captureService: NgxCaptureService) {}
-
   ngOnInit() {
     setTimeout(() => {
-      this.rect = this.rectangle.nativeElement;
-      this.captureZone = this.overlay.nativeElement;
+      this.rect = this.rectangle().nativeElement;
+      this.captureZone = this.overlay().nativeElement;
 
       if (!this.captureZone) {
         console.warn('"captureZone" is not set');
@@ -59,7 +56,7 @@ export class NgxCaptureComponent implements OnInit {
     }, 2000);
   }
 
-  private startCapture(e: any) {
+  private startCapture(e: MouseEvent) {
     const mouse = this.setMousePosition(e, true);
 
     this.isDrawing = true;
@@ -74,7 +71,7 @@ export class NgxCaptureComponent implements OnInit {
     this.captureZone.style.cursor = 'crosshair';
   }
 
-  private drawRect(e: any) {
+  private drawRect(e: MouseEvent) {
     if (this.isDrawing) {
       const mouse = this.setMousePosition(e, false);
 
@@ -88,19 +85,8 @@ export class NgxCaptureComponent implements OnInit {
     }
   }
 
-  private setMousePosition(e: any, isStart = false): Point {
-    const ev = e || window.event; // Moz || IE
-    const mouse: Point = { x: 0, y: 0 };
-
-    if (ev.pageX) {
-      // Moz
-      mouse.x = ev.clientX;
-      mouse.y = ev.clientY;
-    } else if (ev.clientX) {
-      // IE
-      mouse.x = ev.clientX + document.body.scrollLeft;
-      mouse.y = ev.clientY + document.body.scrollTop;
-    }
+  private setMousePosition(e: MouseEvent, isStart = false): Point {
+    const mouse: Point = { x: e.clientX, y: e.clientY };
 
     if (isStart) {
       this.mouseStart.x = mouse.x;
@@ -115,7 +101,7 @@ export class NgxCaptureComponent implements OnInit {
     this.isDrawing = false;
 
     this.captureService
-      .getImage(this.target, false, {
+      .getImage(this.target(), false, {
         ...this.cropDimensions,
         x: this.cropDimensions.x + window.scrollX,
         y: this.cropDimensions.y + window.scrollY,
@@ -124,7 +110,7 @@ export class NgxCaptureComponent implements OnInit {
         take(1),
         tap((img) => {
           this.resultImage.emit(img);
-        })
+        }),
       )
       .subscribe();
 

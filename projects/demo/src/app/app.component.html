@@ -3,6 +3,7 @@
   <h2>Angular v.{{ version }}</h2>
 
   <img
+    alt="Demo landscape"
     src="https://images.unsplash.com/photo-1682695797873-aa4cb6edd613?ixlib=rb-4.0.3&ixid=MnwxMjA3fDF8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=900&q=80"
   />
   <p>
@@ -21,8 +22,17 @@
 <button (click)="fullCap()" style="z-index: 100">Full Cap</button>
 <br />
 <button (click)="fullCapWithDownload(screen)" style="z-index: 100">Full Cap With Download</button>
+<br />
+<button (click)="cropping.set(true)">Crop</button>
+@if (cropping()) {
+  <span>Click and drag over the content to select an area. Press Escape to cancel.</span>
+}
 
 <h2>result :</h2>
 
-<img *ngIf="img" src="{{ img }}" style="border: 1px gray solid" />
-<!-- <ngx-capture [target]="screen" (resultImage)="saveImage($event)"></ngx-capture> -->
+@if (img()) {
+  <img [src]="img()" alt="Capture result" style="border: 1px gray solid" />
+}
+
+<!-- The overlay covers the whole viewport, so it is only shown while cropping. -->
+<ngx-capture [hidden]="!cropping()" [target]="screen" (resultImage)="saveImage($event)"></ngx-capture>
