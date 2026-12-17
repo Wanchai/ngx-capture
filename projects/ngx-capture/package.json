@@ -11,7 +11,7 @@
     "ngx-capture",
     "capture"
   ],
-  "license": "BEERWARE",
+  "license": "GPL-3.0-only",
   "homepage": "https://github.com/Wanchai/ngx-capture",
   "repository": {
     "type": "git",
