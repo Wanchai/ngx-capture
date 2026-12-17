@@ -1,0 +1,46 @@
+name: Tag version
+
+# Creates a `<version>` git tag whenever the version in
+# projects/ngx-capture/package.json changes on main.
+#
+# Note: tags pushed with GITHUB_TOKEN do not trigger other workflows, so
+# publishing to npm still happens by creating a GitHub release from the tag
+# (see publish.yml).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projects/ngx-capture/package.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-version
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Create tag if missing
+        run: |
+          VERSION=$(node -p "require('./projects/ngx-capture/package.json').version")
+          TAG="$VERSION"
+
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "Tag $TAG already exists, nothing to do."
+            exit 0
+          fi
+
+          git config user.email "thomas.malicet@gmail.com"
+          git tag -a "$TAG" -m "Release $TAG" "$GITHUB_SHA"
+          git push origin "$TAG"
+          echo "::notice::Created tag $TAG"
