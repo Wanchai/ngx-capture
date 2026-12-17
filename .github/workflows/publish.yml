@@ -1,0 +1,74 @@
+name: Publish to npm
+
+# Publishes https://www.npmjs.com/package/ngx-capture when a GitHub release is published.
+# The release tag must match the library version, e.g. `v0.15.0` for version 0.15.0
+# in projects/ngx-capture/package.json.
+#
+# Authentication uses npm Trusted Publishing (OIDC): no NPM_TOKEN secret is needed.
+# One-time setup on npmjs.com: package ngx-capture > Settings > Trusted Publisher >
+# GitHub Actions, organization/user "Wanchai", repository "ngx-capture",
+# workflow filename "publish.yml".
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Run npm publish with --dry-run
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # required for npm Trusted Publishing and provenance
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          # Node 24 ships npm 11, which Trusted Publishing requires (>= 11.5.1).
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./projects/ngx-capture/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if [ "${{ github.event_name }}" = "release" ] && [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
+            echo "::error::Release tag $GITHUB_REF_NAME does not match library version $VERSION"
+            exit 1
+          fi
+
+          if npm view "ngx-capture@$VERSION" version > /dev/null 2>&1; then
+            echo "::error::ngx-capture@$VERSION is already published on npm. Bump the version in projects/ngx-capture/package.json."
+            exit 1
+          fi
+
+      - name: Build library
+        run: pnpm ng build ngx-capture --configuration=production
+
+      - name: Publish
+        working-directory: dist/ngx-capture
+        run: |
+          if [[ "$VERSION" == *-* ]]; then TAG=next; else TAG=latest; fi
+          npm publish --provenance --access public --tag "$TAG" $DRY_RUN
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
