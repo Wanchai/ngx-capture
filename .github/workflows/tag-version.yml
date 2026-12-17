@@ -40,6 +40,7 @@ jobs:
             exit 0
           fi
 
+          git config user.name "Thomas"
           git config user.email "thomas.malicet@gmail.com"
           git tag -a "$TAG" -m "Release $TAG" "$GITHUB_SHA"
           git push origin "$TAG"
