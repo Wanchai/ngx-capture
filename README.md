@@ -7,7 +7,7 @@ Define a zone and it will capture it and return a string containing a base64 PNG
 
 Or download the result file.
 
-[Stackblitz Example](https://stackblitz.com/edit/ngx-capture-example-12)
+[Stackblitz Example](https://stackblitz.com/edit/ngx-capture-example-21)
 
 Angular 8 > `npm install ngx-capture@0.0.3-alpha`
 
