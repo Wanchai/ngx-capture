@@ -1,6 +1,6 @@
 {
   "name": "ngx-capture",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "Screen capture library for Angular",
   "author": "Thomas Malicet",
   "keywords": [
