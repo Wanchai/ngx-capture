@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import html2canvas from 'html2canvas';
+import html2canvas from '@html2canvas/html2canvas';
 import {from, Observable, of} from 'rxjs';
 
 export interface CropDimensions {
@@ -13,14 +13,14 @@ export interface CropDimensions {
   providedIn: 'root',
 })
 export class NgxCaptureService {
-  getImage(screen: HTMLElement, fullCapture?: boolean, cropDimensions?: CropDimensions): Observable<string> {
+  getImage(screen: HTMLElement, fullCapture?: boolean, cropDimensions?: CropDimensions): Observable<string | null> {
     let options = {
       logging: false,
       useCORS: true,
       scale: 1
     };
 
-    if (!fullCapture && cropDimensions.width > 10 && cropDimensions.height > 10) {
+    if (!fullCapture && cropDimensions && cropDimensions.width > 10 && cropDimensions.height > 10) {
       options = {...options, ...cropDimensions};
     } else if (!fullCapture) {
       return of(null);

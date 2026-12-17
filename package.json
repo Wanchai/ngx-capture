@@ -19,7 +19,7 @@
     "@angular/forms": "^21.2.27",
     "@angular/platform-browser": "^21.2.27",
     "@angular/router": "^21.2.27",
-    "html2canvas": "1.4.1",
+    "@html2canvas/html2canvas": "1.16.0",
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1"
   },
